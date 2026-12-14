@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const ListaEnlazada = require('./ListaEnlazada');
+const ListaEnlazada = require('./estructuras/ListaEnlazada');
 
 const historial = new ListaEnlazada();
 

@@ -108,26 +108,29 @@ function buscarServicioRecursivo(categoria, nombre) {
 }
 
 function rutaDeServicio(categoria, nombre) {
-  function buscarRuta(actual, rutaCategorias) {
-    const rutaActual = [...rutaCategorias, actual.nombre];
+  const rutaActual = [];
+
+  function buscarRuta(actual) {
+    rutaActual.push(actual.nombre);
 
     for (const servicio of actual.servicios) {
       if (servicio.nombre === nombre) {
-        return [...rutaActual, servicio.nombre];
+        rutaActual.push(servicio.nombre);
+        return true;
       }
     }
 
     for (const subcategoria of actual.subcategorias) {
-      const rutaEncontrada = buscarRuta(subcategoria, rutaActual);
-      if (rutaEncontrada !== null) {
-        return rutaEncontrada;
+      if (buscarRuta(subcategoria)) {
+        return true;
       }
     }
 
-    return null;
+    rutaActual.pop();
+    return false;
   }
 
-  return buscarRuta(categoria, []);
+  return buscarRuta(categoria) ? rutaActual : null;
 }
 
 function sumarPrecios(categoria) {

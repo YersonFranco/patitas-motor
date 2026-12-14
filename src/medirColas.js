@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const Cola = require('./Cola');
+const Cola = require('./estructuras/Cola');
 
 const cantidad = 100000;
 

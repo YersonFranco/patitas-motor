@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
-const ListaEnlazada = require('./ListaEnlazada');
+const ListaEnlazada = require('./estructuras/ListaEnlazada');
+const Nodo = require('./estructuras/Nodo');
 
 function comprobarEstado(lista, cabezaEsperada, colaEsperada, tamañoEsperado) {
   assert.equal(lista.cabeza?.dato ?? null, cabezaEsperada);
@@ -55,7 +56,7 @@ assert.equal(nodoCentro.siguiente, nodoMedio);
 assert.equal(nodoMedio.siguiente, nodoC);
 comprobarEstado(lista, 'A', 'D', 5);
 
-assert.equal(lista.insertarDespues(new (require('./Nodo'))('ajeno'), 'Z'), null);
+assert.equal(lista.insertarDespues(new Nodo('ajeno'), 'Z'), null);
 comprobarEstado(lista, 'A', 'D', 5);
 
 assert.equal(lista.eliminar('A'), nodoA);

@@ -1,4 +1,4 @@
-const Nodo = require('./Nodo');
+const Nodo = require('./estructuras/Nodo');
 
 const n1 = new Nodo({ motivo: 'Vacunación anual', costo: 85000 });
 const n2 = new Nodo({ motivo: 'Control de peso', costo: 40000 });

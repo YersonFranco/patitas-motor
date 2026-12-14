@@ -1,6 +1,6 @@
-const Recepcion = require('./Recepcion');
-const Editor = require('./Editor');
-const RegistroClinico = require('./RegistroClinico');
+const Recepcion = require('./dominio/Recepcion');
+const Editor = require('./dominio/Editor');
+const RegistroClinico = require('./dominio/RegistroClinico');
 
 const minutosDeAtencion = 20;
 const llegadas = [
@@ -94,10 +94,10 @@ function simularManana() {
   };
 
   const llamadaSalaVacia = recepcion.llamarSiguiente();
-  return { resultados, promedios, registroClinico, correcciones, llamadaSalaVacia };
+  return { resultados, promedios, registroClinico, editor, correcciones, llamadaSalaVacia };
 }
 
-function mostrarReporte({ resultados, promedios, registroClinico, correcciones, llamadaSalaVacia }) {
+function mostrarReporteAtencion({ resultados, promedios }) {
   console.log('PATITAS | SIMULACIÓN DE LA MAÑANA');
   console.log('Duración de cada atención: 20 minutos\n');
   console.table(resultados.map(({ mascota, tipo, horaLlegada, horaAtencion, minutosEspera }) => ({
@@ -109,11 +109,15 @@ function mostrarReporte({ resultados, promedios, registroClinico, correcciones, 
   })));
   console.log(`Espera promedio de urgencias: ${promedios.urgencia.toFixed(2)} minutos`);
   console.log(`Espera promedio de generales: ${promedios.general.toFixed(2)} minutos`);
+}
 
+function mostrarCorrecciones(correcciones) {
   for (const correccion of correcciones) {
-    console.log(`\n${correccion}`);
+    console.log(correccion);
   }
+}
 
+function mostrarHistoriales(registroClinico) {
   console.log('\nHISTORIALES CLÍNICOS ACTUALIZADOS');
   for (const [mascota, historial] of registroClinico.historiales) {
     const etiquetaAtenciones = historial.tamaño === 1 ? 'atención' : 'atenciones';
@@ -128,13 +132,33 @@ function mostrarReporte({ resultados, promedios, registroClinico, correcciones, 
     }
   }
 
+}
+
+function mostrarValidacionSalaVacia(llamadaSalaVacia) {
   if (llamadaSalaVacia === null) {
-    console.log('\nSala vacía: no hay turnos pendientes para llamar.');
+    console.log('Sala vacía: no hay turnos pendientes para llamar.');
   }
+}
+
+function mostrarReporte(resultado) {
+  mostrarReporteAtencion(resultado);
+  console.log();
+  mostrarCorrecciones(resultado.correcciones);
+  mostrarHistoriales(resultado.registroClinico);
+  mostrarValidacionSalaVacia(resultado.llamadaSalaVacia);
 }
 
 if (require.main === module) {
   mostrarReporte(simularManana());
 }
 
-module.exports = { simularManana, convertirHoraAMinutos, convertirMinutosAHora };
+module.exports = {
+  simularManana,
+  mostrarReporte,
+  mostrarReporteAtencion,
+  mostrarCorrecciones,
+  mostrarHistoriales,
+  mostrarValidacionSalaVacia,
+  convertirHoraAMinutos,
+  convertirMinutosAHora,
+};

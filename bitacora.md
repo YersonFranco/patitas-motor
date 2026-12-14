@@ -301,7 +301,7 @@ La prueba agrega una categoría Oftalmología bajo Especializada, con Examen ocu
 
 ## MiniReto 10 — Búsqueda, rutas y paquetes
 
-`buscarServicio` revisa primero los servicios locales y retorna inmediatamente al encontrar el nombre; solo si no lo encuentra continúa por las subcategorías. `rutaDeServicio` agrega el nombre de cada categoría a una copia de la ruta y devuelve la ruta completa al hallar el servicio. Ambas devuelven `null` si no existe. `serviciosEnRango` combina los servicios locales que cumplen el intervalo inclusivo con los resultados de las ramas. Las funciones principales delegan el recorrido a auxiliares recursivos.
+`buscarServicio` revisa primero los servicios locales y retorna inmediatamente al encontrar el nombre; solo si no lo encuentra continúa por las subcategorías. `rutaDeServicio` agrega y retira nombres de una ruta durante el recorrido y la devuelve al hallar el servicio. Ambas devuelven `null` si no existe. `serviciosEnRango` combina los servicios locales que cumplen el intervalo inclusivo con los resultados de las ramas. Las funciones principales delegan el recorrido a auxiliares recursivos.
 
 Las pruebas cubren un servicio de Consultas, uno profundo (Gata) y uno inexistente (Peluquería). La ruta profunda esperada es `Patitas > Cirugías > Esterilización > Gata`. El rango de $80.000 a $150.000 devuelve Consulta a domicilio ($90.000), Dermatología ($110.000), Cardiología ($130.000), Con anestesia ($150.000) y Triple felina ($85.000).
 
@@ -348,3 +348,26 @@ vacunación devuelve 3
 `pruebas/listaRecursiva.js` compara conteo, costos y búsqueda iterativa/recursiva con los historiales reales de Lola, Toby y Mía; también comprueba el orden inverso y los casos de lista vacía. La lista de 100.000 nodos produce `RangeError: Maximum call stack size exceeded` en `tamanioRecursivo`: cada llamada conserva un contexto hasta regresar y el entorno no permite acumular cien mil llamadas.
 
 Para el motor oficial se conservan las versiones iterativas para recorrer historiales de tamaño variable, porque usan memoria auxiliar O(1) y no desbordan la pila con entradas largas. Las versiones recursivas quedan como demostración y son claras para listas cortas; su espacio adicional O(n) limita su uso práctico.
+
+## MiniReto 12 — Lanzamiento Patitas v1.0
+
+`node demo.js` presenta el producto en cinco secciones: catálogo jerárquico, simulación de la recepción, corrección con deshacer/rehacer, historiales finales y búsqueda/ruta/precio de paquete. `node pruebas/todo.js` verifica estructuras, casos borde y la integración, indicando `OK` o `FALLA`.
+
+### Resumen de los doce minirretos
+
+| MiniReto | Resultado | Estructura o decisión |
+| ---: | --- | --- |
+| 1 | Nodo, cadena manual de Lola, recorrido y efecto de perder un enlace. | `Nodo` guarda el dato y referencia al siguiente. |
+| 2 | Historial enlazado con inserciones al inicio y al final. | `ListaEnlazada` conserva cabeza y cola para insertar en O(1). |
+| 3 | Búsqueda, inserción después de un nodo, eliminación y casos borde. | Actualización de cabeza, cola y tamaño al modificar enlaces. |
+| 4 | Historial por mascota, reporte, vacunaciones y lista contra arreglo. | `Map` indexa listas enlazadas por mascota. |
+| 5 | Sala de espera FIFO y medición frente a `push`/`shift`. | Cola enlazada evita desplazar turnos al desencolar. |
+| 6 | Simulación con urgencias y promedios de espera. | Dos colas FIFO con prioridad para urgencias. |
+| 7 | Acciones reversibles y secuencia de deshacer/rehacer. | Dos pilas LIFO; una acción nueva invalida rehacer. |
+| 8 | Integración de recepción, historiales y corrección de un error. | `Editor` registra cada atención y revierte la asignación incorrecta. |
+| 9 | Conteo, listado y profundidad de un catálogo anidado. | Recursión sobre categorías con forma uniforme. |
+| 10 | Búsqueda profunda, rutas, rangos y paquetes. | Auxiliares recursivos; el descuento se aplica una sola vez. |
+| 11 | Operaciones recursivas de lista y prueba de desbordamiento. | Se conserva iteración como opción oficial para listas largas. |
+| 12 | Demo integrada, pruebas finales, README y lanzamiento v1.0. | Módulos separados por estructuras y dominio. |
+
+El código de la semana está en JavaScript con Node.js. El repositorio conserva un commit separado por cada MiniReto, del 1 al 12.
