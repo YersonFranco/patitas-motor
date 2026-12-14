@@ -128,3 +128,46 @@ Después: cabeza -> [A] -> [B] -> null;       cola = B
 | `eliminar` | O(n) | O(1) | Puede recorrer toda la lista para encontrar la primera coincidencia; el cambio de enlaces es O(1). |
 
 `src/minirreto3.js` comprueba lista vacía, nodo único, cabeza, nodo intermedio, cola, criterio inexistente y nodo objetivo ajeno. Después de cada operación valida cabeza, cola, tamaño y que la cola termine en `null`.
+
+## MiniReto 4 — Registro clínico y reporte v0.1
+
+### Registro por mascota
+
+`RegistroClinico` usa un `Map` con el nombre de cada mascota como clave y su `ListaEnlazada` como valor. `registrarAtencion` crea la lista cuando la mascota aparece por primera vez y añade cada atención al final, conservando el orden cronológico de la tabla.
+
+```text
+RegistroClinico (Map)
+  Lola -> cabeza -> [02/02 Vacunación] -> [15/03 Control] -> [20/05 Limpieza] -> null
+  Toby -> cabeza -> [10/01 Consulta] -> [12/01 Radiografía] -> [05/04 Vacunación] -> null
+  Mía  -> cabeza -> [18/02 Esterilización] -> [25/02 Control posquirúrgico] -> null
+```
+
+### Resultado del reporte
+
+`node src/reporte.js` recorre cada lista con `while`, cuenta las atenciones usando el tamaño de la lista y suma los costos. Para localizar la vacunación usa `buscar` con una función que revisa el motivo; no accede al historial por índices.
+
+| Mascota | Atenciones | Costo total | Última vacunación |
+| --- | ---: | ---: | --- |
+| Lola (gata) | 3 | $275.000 | 02/02 — Vacunación anual, Dra. Ríos |
+| Toby (perro) | 3 | $265.000 | 05/04 — Vacunación anual, Dra. Ríos |
+| Mía (gata) | 2 | $280.000 | Sin registro |
+
+La atención posquirúrgica de Mía cuesta $0 y se conserva en el historial y en el conteo de atenciones.
+
+### Comparación: lista enlazada y arreglo
+
+| Operación | Arreglo de JavaScript | Lista enlazada simple |
+| --- | --- | --- |
+| Agregar al final | O(1) amortizado con `push` | O(1) con referencia a `cola` |
+| Agregar al inicio | O(n), desplaza los elementos | O(1), actualiza `cabeza` |
+| Acceder a la atención número `k` | O(1) por índice | O(k), recorre desde `cabeza`; peor caso O(n) |
+| Buscar una atención | O(n) en el peor caso | O(n) en el peor caso |
+| Eliminar la primera atención | O(n), `shift` desplaza los elementos | O(1), mueve `cabeza`; si era la única, actualiza también `cola` |
+
+El arreglo facilita el acceso por índice. La lista usada aquí favorece las inserciones al inicio y al final y eliminar la primera atención, mientras mantiene búsqueda y acceso por posición secuenciales.
+
+### Archivos de la versión
+
+- `src/RegistroClinico.js`: índice de historiales por mascota y registro de atenciones.
+- `src/reporte.js`: datos de la clínica y reporte de historiales, totales y vacunaciones.
+- `README.md`: descripción del proyecto e instrucciones para ejecutar las demostraciones en JavaScript con Node.js.
