@@ -197,6 +197,32 @@ frente -> [Toby] -> [Mía] -> null
 
 `src/medirColas.js` cronometra la creación y el retiro de 100.000 turnos en ambas estructuras con `console.time`. En una ejecución con Node.js, la cola enlazada tardó **49,268 ms** y el arreglo con `push`/`shift` tardó **6,306 s**. Es una medición puntual que puede variar por equipo y carga. La cola enlazada usa memoria adicional O(n) para los nodos; el arreglo usa O(n) para sus elementos y puede mover hasta O(n) elementos por cada `shift`.
 
+## MiniReto 6 — Recepción con prioridad de urgencias
+
+### Cálculo manual antes de programar
+
+Un consultorio atiende durante 20 minutos. Solo entran a la recepción los turnos que ya llegaron; entre urgencias y entre generales se conserva el orden de llegada. Cuando el consultorio queda libre, se elige primero de la cola de urgencias.
+
+| Inicio | Mascota atendida | Tipo | Llegada | Espera |
+| --- | --- | --- | --- | ---: |
+| 08:00 | Toby | General | 08:00 | 0 min |
+| 08:20 | Luna | Urgencia | 08:10 | 10 min |
+| 08:40 | Kira | Urgencia | 08:25 | 15 min |
+| 09:00 | Rocky | Urgencia | 09:00 | 0 min |
+| 09:20 | Max | General | 08:05 | 75 min |
+| 09:40 | Simón | General | 08:20 | 80 min |
+| 10:00 | Nala | General | 08:40 | 80 min |
+
+Al quedar libre el consultorio a las 08:20, esperan Max, Luna y Simón; se atiende Luna porque la urgencia tiene prioridad. A las 08:40 ya llegaron Kira y Nala, así que se atiende Kira. A las 09:00 llega Rocky y pasa antes que las consultas generales que esperan. Los promedios manuales son **8,33 minutos** para urgencias (25 / 3) y **58,75 minutos** para generales (235 / 4).
+
+`Recepcion` mantiene dos colas independientes y llama desde urgencias mientras haya elementos en esa cola; luego atiende generales. `src/simulacion.js` registra llegadas conforme avanza el reloj, mueve el reloj en intervalos de 20 minutos y calcula el inicio y la espera. El programa y la traza manual deben coincidir.
+
+| Operación | Complejidad | Motivo |
+| --- | --- | --- |
+| Registrar llegada | O(1) | Encola en la lista correspondiente. |
+| Llamar siguiente | O(1) | Consulta la cola prioritaria y desencola un nodo. |
+| Simular n turnos ya ordenados por llegada | O(n) | Cada turno se registra y se atiende una vez. |
+
 ### Archivos de la versión
 
 - `src/RegistroClinico.js`: índice de historiales por mascota y registro de atenciones.
