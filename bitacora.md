@@ -251,3 +251,29 @@ La pila se escribe con el tope a la izquierda. Se inicia con un historial vacío
 | 8 | Rehacer | A, B, C | Agregar C; Agregar B; Agregar A | — |
 
 En el paso 7 la nueva acción vacía rehacer; por eso el paso 8 no cambia el historial. `pruebas/editor.js` ejecuta la secuencia y comprueba además deshacer/rehacer con pilas vacías y restauración de una atención eliminada en medio del historial. `ListaEnlazada.eliminarNodo` desconecta por identidad el nodo exacto, incluso si dos acciones contienen datos equivalentes.
+
+## MiniReto 8 — Integración y lanzamiento v0.2
+
+`node src/simulacion.js` integra `Recepcion`, `Cola`, `Editor`, `Pila`, `RegistroClinico` y `ListaEnlazada`. En cada turno terminado, la simulación agrega al historial de la mascota la hora de llegada, hora de atención, tipo y motivo. La simulación no inventa precios ni veterinarios que no aparecen en los datos de la Sesión 8.
+
+### Error de registro y corrección
+
+Al terminar la atención de Kira, se simula que la recepcionista la registra por error en el historial de Luna. El editor deshace esa acción y después registra el turno de Kira en el historial correcto. Al final quedan siete mascotas con una atención cada una; Luna conserva solo su atención por intoxicación y Kira su atención por herida en la pata.
+
+### Validación de sala vacía
+
+Después de atender los siete turnos, la simulación llama una vez más a `Recepcion.llamarSiguiente()`. La cola devuelve `null`, las dos colas permanecen vacías y el reporte imprime que no hay turnos pendientes.
+
+### Tabla final de estructuras
+
+| Estructura | Principio | Uso en Patitas | Complejidad de operaciones principales |
+| --- | --- | --- | --- |
+| `Nodo` | Referencia secuencial | Une una atención con la siguiente | Leer/escribir dato o referencia: O(1) |
+| `ListaEnlazada` | Secuencial | Historial por mascota | Agregar inicio/final O(1); buscar/eliminar O(n); insertar después O(n) al localizar/verificar el nodo |
+| `Map` | Clave-valor | Índice de historial por mascota | Obtener/crear historial: O(1) promedio |
+| `Cola` | FIFO | Turnos de cada categoría | Encolar, desencolar, frente y tamaño: O(1) |
+| `Recepcion` | FIFO con prioridad por tipo | Atiende urgencias antes que consultas generales y mantiene FIFO en ambas | Registrar llegada y llamar siguiente: O(1) |
+| `Pila` | LIFO | Guarda acciones para deshacer y rehacer | Apilar, desapilar, tope y tamaño: O(1) |
+| `Editor` | Acciones reversibles con dos pilas | Corrige registros y restaura eliminaciones | Agregar: O(1) promedio; eliminar, deshacer y rehacer: O(n) por localizar el nodo en el historial |
+
+La simulación recorre los siete turnos en O(n) tiempo y conserva los resultados e historiales en O(n) memoria. `pruebas/recepcion.js` comprueba que el orden y las esperas coincidan con el cálculo manual, que las siete atenciones queden en los historiales correctos, que el error se revierta y que llamar con la sala vacía sea seguro.

@@ -22,7 +22,7 @@ assert.equal(recepcion.estaVacia(), true);
 assert.equal(recepcion.tamanio(), 0);
 assert.throws(() => recepcion.registrarLlegada({ tipo: 'prioritario' }), TypeError);
 
-const { resultados, promedios } = simularManana();
+const { resultados, promedios, registroClinico, correcciones, llamadaSalaVacia } = simularManana();
 assert.deepEqual(
   resultados.map(({ mascota, horaAtencion, minutosEspera }) => [mascota, horaAtencion, minutosEspera]),
   [
@@ -37,5 +37,19 @@ assert.deepEqual(
 );
 assert.equal(promedios.urgencia, 25 / 3);
 assert.equal(promedios.general, 58.75);
+assert.equal(registroClinico.historiales.size, 7);
+assert.equal(correcciones.length, 1);
+assert.equal(correcciones[0].includes('asignó a Luna'), true);
+assert.equal(llamadaSalaVacia, null);
 
-console.log('Prioridad FIFO, cola vacía y simulación manual de siete mascotas: OK');
+for (const resultado of resultados) {
+  const historial = registroClinico.obtenerHistorial(resultado.mascota);
+  assert.equal(historial.tamaño, 1);
+  assert.equal(historial.cabeza.dato.motivo, resultado.motivo);
+  assert.equal(historial.cabeza.dato.horaAtencion, resultado.horaAtencion);
+}
+
+assert.equal(registroClinico.obtenerHistorial('Luna').cabeza.siguiente, null);
+assert.equal(registroClinico.obtenerHistorial('Kira').cabeza.dato.motivo, 'Herida en pata');
+
+console.log('Prioridad FIFO, siete historiales correctos, deshacer del error y sala vacía: OK');

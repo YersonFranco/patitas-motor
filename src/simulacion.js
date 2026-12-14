@@ -1,4 +1,6 @@
 const Recepcion = require('./Recepcion');
+const Editor = require('./Editor');
+const RegistroClinico = require('./RegistroClinico');
 
 const minutosDeAtencion = 20;
 const llegadas = [
@@ -24,7 +26,10 @@ function convertirMinutosAHora(minutosTotales) {
 
 function simularManana() {
   const recepcion = new Recepcion();
+  const registroClinico = new RegistroClinico();
+  const editor = new Editor(registroClinico);
   const resultados = [];
+  const correcciones = [];
   const espera = {
     urgencia: { total: 0, cantidad: 0 },
     general: { total: 0, cantidad: 0 },
@@ -50,11 +55,34 @@ function simularManana() {
     const minutosLlegada = convertirHoraAMinutos(turno.horaLlegada);
     const minutosEspera = reloj - minutosLlegada;
 
-    resultados.push({
+    const resultado = {
       ...turno,
       horaAtencion: convertirMinutosAHora(reloj),
       minutosEspera,
-    });
+    };
+    resultados.push(resultado);
+
+    const atencion = {
+      horaLlegada: resultado.horaLlegada,
+      horaAtencion: resultado.horaAtencion,
+      tipo: resultado.tipo,
+      motivo: resultado.motivo,
+    };
+
+    if (turno.mascota === 'Kira') {
+      editor.agregar('Luna', atencion);
+      const deshecho = editor.deshacer();
+      if (!deshecho) {
+        throw new Error('No se pudo deshacer el registro asignado a la mascota equivocada.');
+      }
+      editor.agregar(turno.mascota, atencion);
+      correcciones.push(
+        'Error detectado: la atención de Kira se asignó a Luna; se deshizo y se registró en Kira.',
+      );
+    } else {
+      editor.agregar(turno.mascota, atencion);
+    }
+
     espera[turno.tipo].total += minutosEspera;
     espera[turno.tipo].cantidad += 1;
     reloj += minutosDeAtencion;
@@ -65,10 +93,11 @@ function simularManana() {
     general: espera.general.total / espera.general.cantidad,
   };
 
-  return { resultados, promedios };
+  const llamadaSalaVacia = recepcion.llamarSiguiente();
+  return { resultados, promedios, registroClinico, correcciones, llamadaSalaVacia };
 }
 
-function mostrarReporte({ resultados, promedios }) {
+function mostrarReporte({ resultados, promedios, registroClinico, correcciones, llamadaSalaVacia }) {
   console.log('PATITAS | SIMULACIÓN DE LA MAÑANA');
   console.log('Duración de cada atención: 20 minutos\n');
   console.table(resultados.map(({ mascota, tipo, horaLlegada, horaAtencion, minutosEspera }) => ({
@@ -80,6 +109,28 @@ function mostrarReporte({ resultados, promedios }) {
   })));
   console.log(`Espera promedio de urgencias: ${promedios.urgencia.toFixed(2)} minutos`);
   console.log(`Espera promedio de generales: ${promedios.general.toFixed(2)} minutos`);
+
+  for (const correccion of correcciones) {
+    console.log(`\n${correccion}`);
+  }
+
+  console.log('\nHISTORIALES CLÍNICOS ACTUALIZADOS');
+  for (const [mascota, historial] of registroClinico.historiales) {
+    const etiquetaAtenciones = historial.tamaño === 1 ? 'atención' : 'atenciones';
+    console.log(`${mascota} (${historial.tamaño} ${etiquetaAtenciones}):`);
+    let actual = historial.cabeza;
+    while (actual !== null) {
+      const atencion = actual.dato;
+      console.log(
+        `- ${atencion.horaAtencion} | ${atencion.tipo} | ${atencion.motivo} (llegó ${atencion.horaLlegada})`,
+      );
+      actual = actual.siguiente;
+    }
+  }
+
+  if (llamadaSalaVacia === null) {
+    console.log('\nSala vacía: no hay turnos pendientes para llamar.');
+  }
 }
 
 if (require.main === module) {
