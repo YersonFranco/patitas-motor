@@ -298,3 +298,15 @@ Cirugías combina 0 + 2 + 1 -> devuelve 3
 ```
 
 La prueba agrega una categoría Oftalmología bajo Especializada, con Examen ocular. Sin modificar las funciones, el catálogo extendido cuenta **10 servicios** y su profundidad aumenta a **4**. `listarCatalogo` usa `' '.repeat(...)` para presentar categorías y servicios con su precio.
+
+## MiniReto 10 — Búsqueda, rutas y paquetes
+
+`buscarServicio` revisa primero los servicios locales y retorna inmediatamente al encontrar el nombre; solo si no lo encuentra continúa por las subcategorías. `rutaDeServicio` agrega el nombre de cada categoría a una copia de la ruta y devuelve la ruta completa al hallar el servicio. Ambas devuelven `null` si no existe. `serviciosEnRango` combina los servicios locales que cumplen el intervalo inclusivo con los resultados de las ramas. Las funciones principales delegan el recorrido a auxiliares recursivos.
+
+Las pruebas cubren un servicio de Consultas, uno profundo (Gata) y uno inexistente (Peluquería). La ruta profunda esperada es `Patitas > Cirugías > Esterilización > Gata`. El rango de $80.000 a $150.000 devuelve Consulta a domicilio ($90.000), Dermatología ($110.000), Cardiología ($130.000), Con anestesia ($150.000) y Triple felina ($85.000).
+
+### Descuento del paquete
+
+`sumarPrecios` devuelve el total antes del descuento; `precioPaquete` calcula ese total y aplica el 10 % una sola vez. Para Cirugías: Esterilización suma $630.000 y Limpieza dental suma $150.000; el total es $780.000 y el paquete cuesta **$702.000**.
+
+Si se devuelve cada subpaquete ya descontado y se vuelve a descontar al combinarlo en Cirugías, Esterilización daría $567.000 y Limpieza dental $135.000. El total intermedio sería $702.000, pero otro descuento en Cirugías produciría **$631.800**, incorrecto: se descontó dos veces. La corrección es separar la suma recursiva del descuento final.
