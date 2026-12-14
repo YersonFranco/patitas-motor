@@ -166,6 +166,37 @@ La atención posquirúrgica de Mía cuesta $0 y se conserva en el historial y en
 
 El arreglo facilita el acceso por índice. La lista usada aquí favorece las inserciones al inicio y al final y eliminar la primera atención, mientras mantiene búsqueda y acceso por posición secuenciales.
 
+## MiniReto 5 — Cola FIFO para turnos
+
+### Diagrama de la cola
+
+Después de encolar a Lola, Toby y Mía y desencolar una vez, Lola sale; el frente queda en Toby y el final sigue en Mía.
+
+```text
+Antes de desencolar:
+frente -> [Lola] -> [Toby] -> [Mía] -> null
+                                  ^
+                                  final
+
+Después de desencolar:
+frente -> [Toby] -> [Mía] -> null
+                      ^
+                      final
+```
+
+`src/Cola.js` reutiliza `Nodo`. `encolar` enlaza el nodo desde `final`, y `desencolar` avanza `frente`. Ninguna de las dos operaciones recorre la cola. Cuando se elimina el último turno, ambos extremos se restablecen a `null`. `pruebas/cola.js` verifica los cinco turnos FIFO, el frente y el caso vacío.
+
+### Complejidades y medición
+
+| Operación | Cola enlazada | Arreglo con `push`/`shift` |
+| --- | --- | --- |
+| Encolar al final | O(1), conserva `final` | O(1) amortizado con `push` |
+| Desencolar al frente | O(1), avanza `frente` | O(n), `shift` mueve los elementos restantes |
+| Ver el frente | O(1) | O(1), índice `0` |
+| Consultar tamaño | O(1), contador | O(1), `length` |
+
+`src/medirColas.js` cronometra la creación y el retiro de 100.000 turnos en ambas estructuras con `console.time`. En una ejecución con Node.js, la cola enlazada tardó **49,268 ms** y el arreglo con `push`/`shift` tardó **6,306 s**. Es una medición puntual que puede variar por equipo y carga. La cola enlazada usa memoria adicional O(n) para los nodos; el arreglo usa O(n) para sus elementos y puede mover hasta O(n) elementos por cada `shift`.
+
 ### Archivos de la versión
 
 - `src/RegistroClinico.js`: índice de historiales por mascota y registro de atenciones.
