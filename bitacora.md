@@ -277,3 +277,24 @@ Después de atender los siete turnos, la simulación llama una vez más a `Recep
 | `Editor` | Acciones reversibles con dos pilas | Corrige registros y restaura eliminaciones | Agregar: O(1) promedio; eliminar, deshacer y rehacer: O(n) por localizar el nodo en el historial |
 
 La simulación recorre los siete turnos en O(n) tiempo y conserva los resultados e historiales en O(n) memoria. `pruebas/recepcion.js` comprueba que el orden y las esperas coincidan con el cálculo manual, que las siete atenciones queden en los historiales correctos, que el error se revierta y que llamar con la sala vacía sea seguro.
+
+## MiniReto 9 — Catálogo recursivo
+
+### Diseño de las funciones
+
+| Función | Caso base | Reducción | Combinación |
+| --- | --- | --- | --- |
+| `contarServicios(categoria)` | Implícito: una categoría sin subcategorías no hace llamadas y el ciclo no suma ramas. | Procesa cada subcategoría. | Suma los servicios locales y los conteos devueltos por las subcategorías. |
+| `listarCatalogo(categoria, nivel)` | Implícito: si no hay subcategorías, termina el recorrido recursivo. | Llama a la misma función para cada subcategoría con `nivel + 1`. | Imprime el nombre y servicios de esta categoría con sangría, además de las salidas de sus ramas. |
+| `profundidad(categoria)` | Una categoría sin subcategorías tiene profundidad 1. | Calcula la profundidad de cada subcategoría. | Devuelve 1 más la profundidad máxima de las hijas. |
+
+Con el catálogo original, `contarServicios` devuelve **9** y `profundidad` devuelve **3**. La traza para `contarServicios(Cirugías)` es:
+
+```text
+contarServicios(Cirugías): servicios locales 0; espera las ramas
+  contarServicios(Esterilización): 2 servicios, sin subcategorías -> devuelve 2
+  contarServicios(Limpieza dental): 1 servicio, sin subcategorías -> devuelve 1
+Cirugías combina 0 + 2 + 1 -> devuelve 3
+```
+
+La prueba agrega una categoría Oftalmología bajo Especializada, con Examen ocular. Sin modificar las funciones, el catálogo extendido cuenta **10 servicios** y su profundidad aumenta a **4**. `listarCatalogo` usa `' '.repeat(...)` para presentar categorías y servicios con su precio.
