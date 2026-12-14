@@ -17,48 +17,60 @@ const especies = new Map([
   ['Mía', 'gata'],
 ]);
 
-const registro = new RegistroClinico();
+function crearRegistroClinico() {
+  const registro = new RegistroClinico();
 
-for (const atencion of atenciones) {
-  const { mascota, ...detalle } = atencion;
-  registro.registrarAtencion(mascota, detalle);
+  for (const atencion of atenciones) {
+    const { mascota, ...detalle } = atencion;
+    registro.registrarAtencion(mascota, detalle);
+  }
+
+  return registro;
 }
 
 function formatearPesos(valor) {
   return `$${valor.toLocaleString('es-CO')} COP`;
 }
 
-console.log('='.repeat(62));
-console.log('        PATITAS | REPORTE DE HISTORIALES CLÍNICOS');
-console.log('='.repeat(62));
+function mostrarReporte(registro) {
+  console.log('='.repeat(62));
+  console.log('        PATITAS | REPORTE DE HISTORIALES CLÍNICOS');
+  console.log('='.repeat(62));
 
-for (const [mascota, historial] of registro.historiales) {
-  console.log(`\n${mascota} (${especies.get(mascota)})`);
+  for (const [mascota, historial] of registro.historiales) {
+    console.log(`\n${mascota} (${especies.get(mascota)})`);
 
-  let actual = historial.cabeza;
-  let total = 0;
+    let actual = historial.cabeza;
+    let total = 0;
 
-  while (actual !== null) {
-    const atencion = actual.dato;
-    console.log(
-      `- ${atencion.fecha} | ${atencion.motivo} | ${atencion.veterinario} | ${formatearPesos(atencion.costo)}`,
+    while (actual !== null) {
+      const atencion = actual.dato;
+      console.log(
+        `- ${atencion.fecha} | ${atencion.motivo} | ${atencion.veterinario} | ${formatearPesos(atencion.costo)}`,
+      );
+      total += atencion.costo;
+      actual = actual.siguiente;
+    }
+
+    console.log(`Número de atenciones: ${historial.tamaño}`);
+    console.log(`Costo total: ${formatearPesos(total)}`);
+
+    const ultimaVacunacion = historial.buscar((atencion) =>
+      atencion.motivo.toLocaleLowerCase('es-CO').includes('vacunación'),
     );
-    total += atencion.costo;
-    actual = actual.siguiente;
-  }
 
-  console.log(`Número de atenciones: ${historial.tamaño}`);
-  console.log(`Costo total: ${formatearPesos(total)}`);
-
-  const ultimaVacunacion = historial.buscar((atencion) =>
-    atencion.motivo.toLocaleLowerCase('es-CO').includes('vacunación'),
-  );
-
-  if (ultimaVacunacion === null) {
-    console.log('Última vacunación: sin registro');
-  } else {
-    console.log(
-      `Última vacunación: ${ultimaVacunacion.dato.fecha} | ${ultimaVacunacion.dato.motivo} | ${ultimaVacunacion.dato.veterinario}`,
-    );
+    if (ultimaVacunacion === null) {
+      console.log('Última vacunación: sin registro');
+    } else {
+      console.log(
+        `Última vacunación: ${ultimaVacunacion.dato.fecha} | ${ultimaVacunacion.dato.motivo} | ${ultimaVacunacion.dato.veterinario}`,
+      );
+    }
   }
 }
+
+if (require.main === module) {
+  mostrarReporte(crearRegistroClinico());
+}
+
+module.exports = { crearRegistroClinico, mostrarReporte };

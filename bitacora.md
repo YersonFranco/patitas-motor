@@ -310,3 +310,41 @@ Las pruebas cubren un servicio de Consultas, uno profundo (Gata) y uno inexisten
 `sumarPrecios` devuelve el total antes del descuento; `precioPaquete` calcula ese total y aplica el 10 % una sola vez. Para Cirugías: Esterilización suma $630.000 y Limpieza dental suma $150.000; el total es $780.000 y el paquete cuesta **$702.000**.
 
 Si se devuelve cada subpaquete ya descontado y se vuelve a descontar al combinarlo en Cirugías, Esterilización daría $567.000 y Limpieza dental $135.000. El total intermedio sería $702.000, pero otro descuento en Cirugías produciría **$631.800**, incorrecto: se descontó dos veces. La corrección es separar la suma recursiva del descuento final.
+
+## MiniReto 11 — Operaciones recursivas sobre la lista
+
+### Casos base, reducción y combinación
+
+Las funciones auxiliares reciben el nodo actual. Para todas, el caso base es `nodo === null`; el paso recursivo llama con `nodo.siguiente`, así que procesa una lista cada vez más corta.
+
+| Operación recursiva | Reducción | Combinación al regresar |
+| --- | --- | --- |
+| `tamanioRecursivo` | Avanza al nodo siguiente. | Suma 1 al tamaño del resto. |
+| `costoTotalRecursivo` | Avanza al nodo siguiente. | Suma el costo actual (o 0 si no hay costo numérico) al total del resto. |
+| `buscarRecursivo` | Si no coincide, avanza al siguiente nodo. | Devuelve el nodo actual si coincide; si no, devuelve el resultado del resto. |
+| `imprimirAlReves` | Llega primero hasta el último nodo. | Imprime el dato al volver de la llamada, usando la pila de llamadas como orden inverso sin arreglos ni pila explícita. |
+
+Traza de `tamanioRecursivo` para las tres atenciones de Lola:
+
+```text
+contar(vacunación) espera 1 + contar(control)
+  contar(control) espera 1 + contar(limpieza)
+    contar(limpieza) espera 1 + contar(null)
+      contar(null) devuelve 0
+    limpieza devuelve 1
+  control devuelve 2
+vacunación devuelve 3
+```
+
+### Comparación de memoria y decisión
+
+| Operación | Iterativa: tiempo / memoria | Recursiva: tiempo / memoria de llamadas |
+| --- | --- | --- |
+| Contar nodos | O(n) / O(1) | O(n) / O(n) |
+| Sumar costos | O(n) / O(1) | O(n) / O(n) |
+| Buscar | O(n) / O(1) | O(n) / O(n) |
+| Imprimir al revés | O(n) / O(n) con estructura auxiliar explícita | O(n) / O(n) por pila de llamadas |
+
+`pruebas/listaRecursiva.js` compara conteo, costos y búsqueda iterativa/recursiva con los historiales reales de Lola, Toby y Mía; también comprueba el orden inverso y los casos de lista vacía. La lista de 100.000 nodos produce `RangeError: Maximum call stack size exceeded` en `tamanioRecursivo`: cada llamada conserva un contexto hasta regresar y el entorno no permite acumular cien mil llamadas.
+
+Para el motor oficial se conservan las versiones iterativas para recorrer historiales de tamaño variable, porque usan memoria auxiliar O(1) y no desbordan la pila con entradas largas. Las versiones recursivas quedan como demostración y son claras para listas cortas; su espacio adicional O(n) limita su uso práctico.

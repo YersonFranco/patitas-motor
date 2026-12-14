@@ -129,6 +129,60 @@ class ListaEnlazada {
 
     return actual;
   }
+
+  tamanioRecursivo() {
+    function contar(nodo) {
+      if (nodo === null) {
+        return 0;
+      }
+
+      return 1 + contar(nodo.siguiente);
+    }
+
+    return contar(this.cabeza);
+  }
+
+  costoTotalRecursivo() {
+    function sumar(nodo) {
+      if (nodo === null) {
+        return 0;
+      }
+
+      const costo = typeof nodo.dato?.costo === 'number' ? nodo.dato.costo : 0;
+      return costo + sumar(nodo.siguiente);
+    }
+
+    return sumar(this.cabeza);
+  }
+
+  buscarRecursivo(condicion) {
+    function buscar(nodo) {
+      if (nodo === null) {
+        return null;
+      }
+
+      const coincide = typeof condicion === 'function'
+        ? condicion(nodo.dato)
+        : nodo.dato === condicion;
+
+      return coincide ? nodo : buscar(nodo.siguiente);
+    }
+
+    return buscar(this.cabeza);
+  }
+
+  imprimirAlReves() {
+    function imprimir(nodo) {
+      if (nodo === null) {
+        return;
+      }
+
+      imprimir(nodo.siguiente);
+      console.log(nodo.dato);
+    }
+
+    imprimir(this.cabeza);
+  }
 }
 
 module.exports = ListaEnlazada;
