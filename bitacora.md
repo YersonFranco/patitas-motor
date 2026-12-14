@@ -166,6 +166,12 @@ La atención posquirúrgica de Mía cuesta $0 y se conserva en el historial y en
 
 El arreglo facilita el acceso por índice. La lista usada aquí favorece las inserciones al inicio y al final y eliminar la primera atención, mientras mantiene búsqueda y acceso por posición secuenciales.
 
+### Archivos de la versión v0.1
+
+- `src/RegistroClinico.js`: índice de historiales por mascota y registro de atenciones.
+- `src/reporte.js`: datos de la clínica y reporte de historiales, totales y vacunaciones.
+- `README.md`: descripción del proyecto e instrucciones para ejecutar las demostraciones en JavaScript con Node.js.
+
 ## MiniReto 5 — Cola FIFO para turnos
 
 ### Diagrama de la cola
@@ -223,8 +229,25 @@ Al quedar libre el consultorio a las 08:20, esperan Max, Luna y Simón; se atien
 | Llamar siguiente | O(1) | Consulta la cola prioritaria y desencola un nodo. |
 | Simular n turnos ya ordenados por llegada | O(n) | Cada turno se registra y se atiende una vez. |
 
-### Archivos de la versión
+## MiniReto 7 — Pila y editor con deshacer/rehacer
 
-- `src/RegistroClinico.js`: índice de historiales por mascota y registro de atenciones.
-- `src/reporte.js`: datos de la clínica y reporte de historiales, totales y vacunaciones.
-- `README.md`: descripción del proyecto e instrucciones para ejecutar las demostraciones en JavaScript con Node.js.
+`Pila` reutiliza `Nodo` y guarda una referencia a la cima. `apilar`, `desapilar`, `verTope`, `estaVacia` y `tamanio` operan sobre esa referencia y el contador, por lo que cada una tarda O(1). Se eligen nodos para practicar y reutilizar la estructura enlazada ya construida.
+
+`Editor` envuelve `RegistroClinico`. Cada acción exitosa guarda en la pila de deshacer su tipo, mascota, atención y, para una eliminación, el nodo anterior. Deshacer una inserción quita esa atención; deshacer una eliminación la restaura en su posición original. La acción reversible pasa a la pila de rehacer. Una inserción o eliminación nueva vacía la pila de rehacer.
+
+### Traza manual requerida
+
+La pila se escribe con el tope a la izquierda. Se inicia con un historial vacío.
+
+| Paso | Acción | Historial de Lola | Pila deshacer (tope primero) | Pila rehacer (tope primero) |
+| ---: | --- | --- | --- | --- |
+| 1 | Agregar A | A | Agregar A | — |
+| 2 | Agregar B | A, B | Agregar B; Agregar A | — |
+| 3 | Eliminar A | B | Eliminar A; Agregar B; Agregar A | — |
+| 4 | Deshacer | A, B | Agregar B; Agregar A | Eliminar A |
+| 5 | Deshacer | A | Agregar A | Agregar B; Eliminar A |
+| 6 | Rehacer | A, B | Agregar B; Agregar A | Eliminar A |
+| 7 | Agregar C | A, B, C | Agregar C; Agregar B; Agregar A | — |
+| 8 | Rehacer | A, B, C | Agregar C; Agregar B; Agregar A | — |
+
+En el paso 7 la nueva acción vacía rehacer; por eso el paso 8 no cambia el historial. `pruebas/editor.js` ejecuta la secuencia y comprueba además deshacer/rehacer con pilas vacías y restauración de una atención eliminada en medio del historial. `ListaEnlazada.eliminarNodo` desconecta por identidad el nodo exacto, incluso si dos acciones contienen datos equivalentes.

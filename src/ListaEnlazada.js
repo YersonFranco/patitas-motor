@@ -79,7 +79,6 @@ class ListaEnlazada {
   }
 
   eliminar(criterio) {
-    let anterior = null;
     let actual = this.cabeza;
 
     while (actual !== null) {
@@ -88,32 +87,47 @@ class ListaEnlazada {
         : actual.dato === criterio;
 
       if (coincide) {
-        if (anterior === null) {
-          this.cabeza = actual.siguiente;
-        } else {
-          anterior.siguiente = actual.siguiente;
-        }
-
-        if (this.cola === actual) {
-          this.cola = anterior;
-        }
-
-        this.tamaño -= 1;
-        actual.siguiente = null;
-
-        if (this.tamaño === 0) {
-          this.cabeza = null;
-          this.cola = null;
-        }
-
-        return actual;
+        return this.eliminarNodo(actual);
       }
 
-      anterior = actual;
       actual = actual.siguiente;
     }
 
     return null;
+  }
+
+  eliminarNodo(nodoObjetivo) {
+    let anterior = null;
+    let actual = this.cabeza;
+
+    while (actual !== null && actual !== nodoObjetivo) {
+      anterior = actual;
+      actual = actual.siguiente;
+    }
+
+    if (actual === null) {
+      return null;
+    }
+
+    if (anterior === null) {
+      this.cabeza = actual.siguiente;
+    } else {
+      anterior.siguiente = actual.siguiente;
+    }
+
+    if (this.cola === actual) {
+      this.cola = anterior;
+    }
+
+    this.tamaño -= 1;
+    actual.siguiente = null;
+
+    if (this.tamaño === 0) {
+      this.cabeza = null;
+      this.cola = null;
+    }
+
+    return actual;
   }
 }
 
